@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_DOTMATRIX_OS_PATH/package/gmenu2x/Config.in"

@@ -1,0 +1,6 @@
+title=Super Nintendo
+description=SNES (Snes9x)
+exec=/usr/bin/retroarch
+params=-c /etc/retroarch.cfg -L /usr/lib/libretro/snes9x_libretro.so
+selectordir=/roms/snes
+selectorfilter=.smc,.sfc,.zip

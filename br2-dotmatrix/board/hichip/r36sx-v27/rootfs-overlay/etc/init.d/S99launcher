@@ -1,0 +1,31 @@
+#!/bin/sh
+case "$1" in
+  start)
+    # 1. Enable 128MB zram swap for 256MB DDR3 headroom
+    modprobe zram 2>/dev/null || true
+    if [ -e /sys/block/zram0/disksize ]; then
+        echo 134217728 > /sys/block/zram0/disksize
+        mkswap /dev/zram0 >/dev/null
+        swapon /dev/zram0
+    fi
+
+    # 2. Mount user FAT32 ROMS partition & create directories
+    mkdir -p /roms
+    mount -t vfat -o rw,utf8 /dev/mmcblk0p3 /roms 2>/dev/null || true
+    mkdir -p /roms/{gb,gbc,gba,nes,snes,md,psx,bios,saves}
+
+    # 3. Unmute audio & set 75% volume
+    amixer set Master 75% unmute 2>/dev/null || true
+
+    # 4. Hide cursor & launch DotMatrix OS frontend
+    echo 0 > /sys/class/graphics/fbcon/cursor_blink 2>/dev/null || true
+    export SDL_VIDEODRIVER=fbcon
+    export SDL_FBDEV=/dev/fb0
+    while true; do
+        /usr/bin/gmenu2x
+    done &
+    ;;
+  stop)
+    killall gmenu2x retroarch 2>/dev/null || true
+    ;;
+esac

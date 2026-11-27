@@ -1,0 +1,7 @@
+config BR2_PACKAGE_GMENU2X
+	bool "gmenu2x"
+	depends on BR2_PACKAGE_SDL
+	depends on BR2_PACKAGE_SDL_TTF
+	depends on BR2_PACKAGE_SDL_IMAGE
+	help
+	  Lightweight GameBoy-style retro gaming launcher for MIPS handhelds.

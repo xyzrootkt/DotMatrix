@@ -1,0 +1,6 @@
+title=PlayStation
+description=Sony PS1 (PCSX ReARMed - Dual Stick Ready)
+exec=/usr/bin/retroarch
+params=-c /etc/retroarch.cfg -L /usr/lib/libretro/pcsx_rearmed_libretro.so
+selectordir=/roms/psx
+selectorfilter=.chd,.pbp,.cue,.iso

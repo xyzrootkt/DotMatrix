@@ -1,0 +1,5 @@
+buildroot/
+*.img
+*.img.xz
+blobs/*.bin
+!blobs/.gitkeep

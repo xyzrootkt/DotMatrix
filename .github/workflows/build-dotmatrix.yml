@@ -1,0 +1,80 @@
+name: Build DotMatrix OS (R36SX-V2.7)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-firmware:
+    runs-on: ubuntu-24.04
+    env:
+      BUILDROOT_VERSION: "2024.02.9"
+
+    steps:
+      - name: Checkout DotMatrix OS Repository
+        uses: actions/checkout@v4
+
+      - name: Free Disk Space on Runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Install Buildroot & MIPS Cross-Compile Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential git bc bison flex libssl-dev libncurses-dev \
+            unzip wget cpio python3 rsync file u-boot-tools device-tree-compiler
+
+      - name: Restore Proprietary Blobs from Secrets (Optional)
+        run: |
+          mkdir -p blobs
+          if [ -n "${{ secrets.BOOT_HEADER_B64 }}" ]; then
+            echo "${{ secrets.BOOT_HEADER_B64 }}" | base64 -d > blobs/boot_header.bin
+          fi
+          if [ -n "${{ secrets.DTB_BIN_B64 }}" ]; then
+            echo "${{ secrets.DTB_BIN_B64 }}" | base64 -d > blobs/dtb.bin
+          fi
+
+      - name: Download & Extract Buildroot
+        run: |
+          wget -q "https://buildroot.org/downloads/buildroot-${BUILDROOT_VERSION}.tar.xz"
+          tar -xf "buildroot-${BUILDROOT_VERSION}.tar.xz"
+          mv "buildroot-${BUILDROOT_VERSION}" buildroot
+
+      - name: Cache Buildroot Downloads
+        uses: actions/cache@v4
+        with:
+          path: buildroot/dl
+          key: buildroot-dl-${{ env.BUILDROOT_VERSION }}-${{ hashFiles('br2-dotmatrix/configs/dotmatrix_r36sx_v27_defconfig') }}
+          restore-keys: |
+            buildroot-dl-${{ env.BUILDROOT_VERSION }}-
+
+      - name: Configure Buildroot for DotMatrix OS
+        run: |
+          cd buildroot
+          make BR2_EXTERNAL="${{ github.workspace }}/br2-dotmatrix" dotmatrix_r36sx_v27_defconfig
+
+      - name: Build Toolchain, Kernel, RootFS & SD Image
+        run: |
+          cd buildroot
+          make -j$(nproc)
+
+      - name: Package & Compress Flashable Image
+        run: |
+          cd buildroot/output/images
+          xz -T0 -9 dotmatrix-os-r36sx-v27.img
+          sha256sum dotmatrix-os-r36sx-v27.img.xz > dotmatrix-os-r36sx-v27.img.xz.sha256
+
+      - name: Upload DotMatrix OS Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotmatrix-os-r36sx-v27
+          path: |
+            buildroot/output/images/dotmatrix-os-r36sx-v27.img.xz
+            buildroot/output/images/dotmatrix-os-r36sx-v27.img.xz.sha256
+            buildroot/output/images/uImage
+          retention-days: 30

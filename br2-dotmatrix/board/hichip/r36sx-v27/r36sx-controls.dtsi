@@ -1,0 +1,42 @@
+/* DotMatrix OS Device Tree Input Mapping for R36SX-V2.7 Separated Controls */
+/ {
+	gpio-keys {
+		compatible = "gpio-keys";
+		autorepeat;
+
+		/* Left Side: D-Pad + L1/L2 + Select + L3 */
+		btn-up     { label = "DPAD-UP";    linux,code = <103>; gpios = <&gpio0 12 1>; };
+		btn-down   { label = "DPAD-DOWN";  linux,code = <108>; gpios = <&gpio0 13 1>; };
+		btn-left   { label = "DPAD-LEFT";  linux,code = <105>; gpios = <&gpio0 14 1>; };
+		btn-right  { label = "DPAD-RIGHT"; linux,code = <106>; gpios = <&gpio0 15 1>; };
+		btn-l1     { label = "BTN-TL";     linux,code = <310>; gpios = <&gpio1 2  1>; };
+		btn-l2     { label = "BTN-TL2";    linux,code = <312>; gpios = <&gpio1 3  1>; };
+		btn-l3     { label = "BTN-THUMBL"; linux,code = <317>; gpios = <&gpio1 4  1>; };
+		btn-select { label = "BTN-SELECT"; linux,code = <314>; gpios = <&gpio1 5  1>; };
+
+		/* Right Side: ABXY + R1/R2 + Start + R3 + Function */
+		btn-a      { label = "BTN-EAST";   linux,code = <305>; gpios = <&gpio2 0  1>; };
+		btn-b      { label = "BTN-SOUTH";  linux,code = <304>; gpios = <&gpio2 1  1>; };
+		btn-x      { label = "BTN-NORTH";  linux,code = <307>; gpios = <&gpio2 2  1>; };
+		btn-y      { label = "BTN-WEST";   linux,code = <308>; gpios = <&gpio2 3  1>; };
+		btn-r1     { label = "BTN-TR";     linux,code = <311>; gpios = <&gpio2 4  1>; };
+		btn-r2     { label = "BTN-TR2";    linux,code = <313>; gpios = <&gpio2 5  1>; };
+		btn-r3     { label = "BTN-THUMBR"; linux,code = <318>; gpios = <&gpio2 6  1>; };
+		btn-start  { label = "BTN-START";  linux,code = <315>; gpios = <&gpio2 7  1>; };
+		btn-fn     { label = "BTN-MODE";   linux,code = <316>; gpios = <&gpio2 8  1>; };
+	};
+
+	adc-joystick {
+		compatible = "adc-joystick";
+		io-channels = <&saradc 0>, <&saradc 1>, <&saradc 2>, <&saradc 3>;
+		poll-interval = <16>;
+
+		/* Separated Left Analog Stick */
+		axis@0 { reg = <0>; linux,code = <0x00>; abs-range = <0 4095>; abs-fuzz = <32>; abs-flat = <128>; };
+		axis@1 { reg = <1>; linux,code = <0x01>; abs-range = <0 4095>; abs-fuzz = <32>; abs-flat = <128>; };
+
+		/* Separated Right Analog Stick */
+		axis@2 { reg = <2>; linux,code = <0x03>; abs-range = <0 4095>; abs-fuzz = <32>; abs-flat = <128>; };
+		axis@3 { reg = <3>; linux,code = <0x04>; abs-range = <0 4095>; abs-fuzz = <32>; abs-flat = <128>; };
+	};
+};

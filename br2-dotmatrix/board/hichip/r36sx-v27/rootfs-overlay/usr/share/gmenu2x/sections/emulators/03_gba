@@ -1,0 +1,6 @@
+title=Game Boy Advance
+description=Nintendo GBA (mGBA)
+exec=/usr/bin/retroarch
+params=-c /etc/retroarch.cfg -L /usr/lib/libretro/mgba_libretro.so
+selectordir=/roms/gba
+selectorfilter=.gba,.zip

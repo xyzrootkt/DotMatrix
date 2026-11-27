@@ -1,0 +1,6 @@
+title=Game Boy Color
+description=Nintendo Game Boy Color (Gambatte)
+exec=/usr/bin/retroarch
+params=-c /etc/retroarch.cfg -L /usr/lib/libretro/gambatte_libretro.so
+selectordir=/roms/gbc
+selectorfilter=.gbc,.zip
